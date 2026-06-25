@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hospital System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/app.css?v=20260219-1" rel="stylesheet">
+</head>
+<body class="app-shell">
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#overview">
+            <span class="app-mark app-mark-sm"><i class="bi bi-hospital"></i></span>
+            <span class="fw-semibold">Hospital System</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav" aria-controls="topNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="topNav">
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <div class="text-white-50 small d-none d-lg-block">Hospital Patient Records &amp; Insurance Authorization System</div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-circle text-white-50"></i>
+                    <span id="navUser" class="text-white">Not signed in</span>
+                </div>
+                <a id="navLogin" class="btn btn-outline-light btn-sm" href="/login">
+                    <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-in-right"></i><span>Sign In</span></span>
+                </a>
+                <button id="navLogout" class="btn btn-light btn-sm d-none" type="button">
+                    <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-right"></i><span>Logout</span></span>
+                </button>
+                <a class="btn btn-outline-light btn-sm" href="/admin-overview">
+                    <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-graph-up"></i><span>Admin</span></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12 col-lg-2 app-sidebar">
+            <div class="app-sidebar-inner">
+                <div class="app-sidebar-section">
+                    <div class="app-sidebar-title">Navigation</div>
+                    <a class="app-nav-link" href="#overview" data-route="overview"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+                    <a class="app-nav-link" href="#patients" data-route="patients"><i class="bi bi-people"></i><span>Patients</span></a>
+                    <a class="app-nav-link" href="#medical" data-route="medical"><i class="bi bi-clipboard2-pulse"></i><span>Medical Records</span></a>
+                    <a class="app-nav-link" href="#insurance" data-route="insurance"><i class="bi bi-shield-check"></i><span>Insurance</span></a>
+                    <a class="app-nav-link" href="#exports" data-route="exports"><i class="bi bi-download"></i><span>Data Export</span></a>
+                </div>
+
+                <div class="app-sidebar-section mt-3">
+                    <div class="app-sidebar-title">Session</div>
+                    <div class="small text-muted mb-2">Token stored locally for UI requests.</div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-secondary btn-sm" type="button" id="btnClearLocal">
+                            <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-trash3"></i><span>Clear Local Session</span></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main class="col-12 col-lg-10 app-main">
+            <div class="app-content">
+                <div id="view-overview" class="app-view">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="h4 mb-1">Dashboard</div>
+                            <div class="text-muted">Operational overview and quick actions</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" type="button" id="btnRefreshAll">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-repeat"></i><span>Refresh</span></span>
+                            </button>
+                            <a class="btn btn-primary" href="#patients">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-people"></i><span>Manage Patients</span></span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm app-kpi">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <div class="text-muted small">Patients</div>
+                                            <div class="h4 mb-0" id="kpiPatients">0</div>
+                                        </div>
+                                        <div class="app-kpi-icon text-primary"><i class="bi bi-people"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm app-kpi">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <div class="text-muted small">Medical Activity</div>
+                                            <div class="h4 mb-0" id="kpiMedical">0</div>
+                                        </div>
+                                        <div class="app-kpi-icon text-teal"><i class="bi bi-clipboard2-pulse"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm app-kpi">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <div class="text-muted small">Claims</div>
+                                            <div class="h4 mb-0" id="kpiClaims">0</div>
+                                        </div>
+                                        <div class="app-kpi-icon text-info"><i class="bi bi-shield-check"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-xl-3">
+                            <div class="card border-0 shadow-sm app-kpi">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <div class="text-muted small">Session</div>
+                                            <div class="h6 mb-0" id="kpiSession">Local</div>
+                                        </div>
+                                        <div class="app-kpi-icon text-secondary"><i class="bi bi-person-badge"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-0">
+                        <div class="col-12 col-xl-8">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-0">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="fw-semibold">Recent Activity</div>
+                                        <span class="badge text-bg-light" id="activityCount">0</span>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div id="activityFeed" class="app-activity-empty text-muted">
+                                        Activity will appear here as operations are performed.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-0 fw-semibold">Quick Actions</div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-secondary" type="button" data-open="patientCreate">
+                                            <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-person-plus"></i><span>Add Patient</span></span>
+                                        </button>
+                                        <button class="btn btn-outline-secondary" type="button" data-open="medicalUpdate">
+                                            <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-clipboard2-plus"></i><span>Update Diagnosis</span></span>
+                                        </button>
+                                        <button class="btn btn-outline-secondary" type="button" data-open="claimApprove">
+                                            <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-shield-plus"></i><span>Approve Claim</span></span>
+                                        </button>
+                                        <button class="btn btn-outline-primary" type="button" id="btnExportAll">
+                                            <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-download"></i><span>Export All Data</span></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-patients" class="app-view d-none">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="h4 mb-1">Patients</div>
+                            <div class="text-muted">Patient registration and record maintenance</div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" type="button" data-open="patientCreate">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-person-plus"></i><span>Add Patient</span></span>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="btnPatientsRefresh">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-repeat"></i><span>Refresh</span></span>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="btnPatientsExport">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-download"></i><span>Export Patients</span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="row g-3 align-items-end mb-2">
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <label class="form-label">Search</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                        <input class="form-control" id="patientSearch" placeholder="Name, National ID, Insurance number">
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <label class="form-label">Total</label>
+                                    <div class="form-control bg-light" id="patientsTotal">0</div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-striped align-middle mb-0">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 90px;">ID</th>
+                                        <th>Patient</th>
+                                        <th style="width: 140px;">DOB</th>
+                                        <th style="width: 180px;">National ID</th>
+                                        <th style="width: 160px;">Insurance</th>
+                                        <th style="width: 180px;">Phone</th>
+                                        <th style="width: 180px;" class="text-end">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="patientsTbody">
+                                    <tr>
+                                        <td colspan="7" class="text-muted py-4">Loading patients...</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-medical" class="app-view d-none">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="h4 mb-1">Medical Records</div>
+                            <div class="text-muted">Diagnosis updates, treatment plans, and case closure</div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" type="button" data-open="medicalUpdate">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-clipboard2-plus"></i><span>Update Diagnosis</span></span>
+                            </button>
+                            <button class="btn btn-outline-danger" type="button" data-open="medicalClose">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-x-circle"></i><span>Close Case</span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-xl-5">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-0">
+                                    <div class="fw-semibold">Patient Context</div>
+                                    <div class="text-muted small">Select a patient to prefill forms</div>
+                                </div>
+                                <div class="card-body">
+                                    <label class="form-label">Patient</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-person-lines-fill"></i></span>
+                                        <select class="form-select" id="medicalPatientSelect"></select>
+                                    </div>
+                                    <div class="mt-3 small text-muted">
+                                        Actions below create/modify records through critical API routes.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-7">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
+                                    <div class="fw-semibold">Recent Medical Activity</div>
+                                    <span class="badge text-bg-light" id="medicalActivityCount">0</span>
+                                </div>
+                                <div class="card-body" id="medicalCards">
+                                    <div class="text-muted">No medical activity yet.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-insurance" class="app-view d-none">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="h4 mb-1">Insurance</div>
+                            <div class="text-muted">Claims approval, coverage adjustments, and exports</div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" type="button" data-open="claimApprove">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-shield-plus"></i><span>Approve Claim</span></span>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="btnClaimsRefresh">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-repeat"></i><span>Refresh</span></span>
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" id="btnClaimsExport">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-download"></i><span>Export Claims</span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped align-middle mb-0">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 90px;">ID</th>
+                                        <th style="width: 110px;">Patient ID</th>
+                                        <th style="width: 160px;">Coverage</th>
+                                        <th style="width: 160px;">Approved Amount</th>
+                                        <th style="width: 160px;">Status</th>
+                                        <th class="text-end" style="width: 220px;">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="claimsTbody">
+                                    <tr>
+                                        <td colspan="6" class="text-muted py-4">Loading claims...</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-exports" class="app-view d-none">
+                    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="h4 mb-1">Data Export</div>
+                            <div class="text-muted">Administrative exports for audit and integration testing</div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-primary" type="button" id="btnExportPatients2">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-download"></i><span>Export Patients</span></span>
+                            </button>
+                            <button class="btn btn-outline-primary" type="button" id="btnExportClaims2">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-download"></i><span>Export Claims</span></span>
+                            </button>
+                            <button class="btn btn-primary" type="button" id="btnExportAll2">
+                                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-cloud-download"></i><span>Export All</span></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-xl-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-0 fw-semibold">Patients Export Preview</div>
+                                <div class="card-body">
+                                    <div class="small text-muted mb-2">Latest export response (JSON)</div>
+                                    <pre class="app-pre" id="exportPatientsPre">No export loaded.</pre>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-6">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-0 fw-semibold">Claims Export Preview</div>
+                                <div class="card-body">
+                                    <div class="small text-muted mb-2">Latest export response (JSON)</div>
+                                    <pre class="app-pre" id="exportClaimsPre">No export loaded.</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3 app-toast-offset" id="toastHost"></div>
+
+<div class="modal fade" id="patientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="patientModalTitle">Patient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="patientForm" class="needs-validation" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="patientId">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label class="form-label">Full name</label>
+                            <input class="form-control" id="patientFullName" required maxlength="256">
+                            <div class="invalid-feedback">Full name is required.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label">Date of birth</label>
+                            <input type="date" class="form-control" id="patientDob" required>
+                            <div class="invalid-feedback">Date of birth is required.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label">National ID</label>
+                            <input class="form-control" id="patientNationalId" required maxlength="64">
+                            <div class="invalid-feedback">National ID is required.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label">Insurance number</label>
+                            <input class="form-control" id="patientInsurance" required maxlength="64">
+                            <div class="invalid-feedback">Insurance number is required.</div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label">Phone</label>
+                            <input class="form-control" id="patientPhone" required maxlength="32">
+                            <div class="invalid-feedback">Phone is required.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <input class="form-control" id="patientAddress" required maxlength="512">
+                            <div class="invalid-feedback">Address is required.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="patientSubmitBtn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="medicalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="medicalModalTitle">Medical</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="medicalForm" class="needs-validation" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="medicalMode" value="update">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Patient</label>
+                            <select class="form-select" id="medicalPatient" required></select>
+                            <div class="invalid-feedback">Select a patient.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Attending doctor</label>
+                            <input class="form-control" id="medicalDoctor" required maxlength="256" value="Dr. Staff">
+                            <div class="invalid-feedback">Attending doctor is required.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Diagnosis</label>
+                            <textarea class="form-control" id="medicalDiagnosis" rows="3" maxlength="2000"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Treatment plan</label>
+                            <textarea class="form-control" id="medicalPlan" rows="3" maxlength="4000"></textarea>
+                        </div>
+                        <div class="col-12 col-md-6" id="medicalStatusWrap">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="medicalStatus">
+                                <option value="OPEN">OPEN</option>
+                                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                                <option value="CLOSED">CLOSED</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="medicalSubmitBtn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="claimModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="claimModalTitle">Insurance</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="claimForm" class="needs-validation" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="claimMode" value="approve">
+                    <input type="hidden" id="claimId">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6" id="claimPatientWrap">
+                            <label class="form-label">Patient</label>
+                            <select class="form-select" id="claimPatient" required></select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Coverage %</label>
+                            <input type="number" class="form-control" id="claimCoverage" min="0" max="100" required value="80">
+                            <div class="invalid-feedback">Coverage must be 0-100.</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Approved amount</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="claimAmount" required value="100.00">
+                                <div class="invalid-feedback">Amount is required.</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6" id="claimStatusWrap">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="claimStatus">
+                                <option value="PENDING">PENDING</option>
+                                <option value="APPROVED">APPROVED</option>
+                                <option value="DENIED">DENIED</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="claimSubmitBtn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmTitle">Confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmBody">Are you sure?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmYes">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/app.js?v=20260219-1"></script>
+<script>
+    window.HospitalApp.initDashboard();
+</script>
+</body>
+</html>
